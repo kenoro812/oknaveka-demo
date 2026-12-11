@@ -107,7 +107,7 @@
   }));
 
   /* ---------- portfolio ---------- */
-  const CATS = { okna: ['Окна', 8], balkon: ['Балконы и лоджии', 8], balkonka: ['BALKONKA', 6], dveri: ['Двери', 6], podok: ['Подоконники', 6], jal: ['Жалюзи', 6] };
+  const CATS = { okna: ['Окна', 8], balkon: ['Балконы и лоджии', 8], balkonka: ['Балконка', 6], dveri: ['Двери', 6], podok: ['Подоконники', 6], jal: ['Жалюзи', 6] };
   const ALL = [];
   const order = ['okna', 'balkon', 'dveri', 'balkonka', 'podok', 'jal'];
   for (let i = 1; i <= 8; i++) order.forEach(k => { if (i <= CATS[k][1]) ALL.push({ k, src: `assets/img/port/${k}-${i}.jpg`, cap: CATS[k][0] }); });

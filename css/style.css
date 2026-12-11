@@ -112,6 +112,16 @@ h3{font-size:22px;letter-spacing:-.01em}
 .calc{background:var(--navy);color:#fff;position:relative;overflow:hidden}
 .calc::before{content:"";position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(29,63,148,.7),transparent 70%);top:-250px;right:-200px}
 .calc .container{position:relative}
+.calc__tabs{display:inline-flex;gap:6px;padding:6px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);margin-bottom:22px;flex-wrap:wrap}
+.calc__tabs button{padding:12px 22px;border-radius:999px;font-weight:700;font-size:15px;color:rgba(255,255,255,.75);transition:.3s var(--ease)}
+.calc__tabs button:hover{color:#fff}
+.calc__tabs button.active{background:#fff;color:var(--ink)}
+.calc__hint{margin-top:14px;font-size:14px;color:rgba(255,255,255,.65);max-width:560px}
+.calc__specs-title{margin-top:22px;font-weight:700;font-size:14px}
+.calc__specs-title+.calc__specs{margin-top:10px}
+.profiles button[hidden]{display:none}
+.calc__total b{white-space:nowrap}
+.calc__total b small{font-size:20px;font-weight:700;color:var(--muted);letter-spacing:0}
 .calc__box{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}
 .calc__box>*{min-width:0}
 .calc__left,.calc__right{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:34px}
@@ -135,7 +145,7 @@ h3{font-size:22px;letter-spacing:-.01em}
 .profiles button.active{background:var(--red);border-color:var(--red)}
 .profiles button.active em,.profiles button.active small{opacity:.95}
 .calc__preview{background:var(--bg);border-radius:18px;height:190px;display:flex;align-items:center;justify-content:center;padding:18px}
-.calc__preview img{height:100%;width:auto;transition:opacity .25s,transform .4s var(--ease)}
+.calc__preview img{height:100%;width:auto;max-width:100%;object-fit:contain;transition:opacity .25s,transform .4s var(--ease)}
 .calc__preview img.swap{opacity:0;transform:scale(.94)}
 .calc__specs{list-style:none;margin:22px 0;font-size:14px;color:var(--muted);display:grid;gap:7px}
 .calc__specs li{padding-left:22px;position:relative}
@@ -326,6 +336,8 @@ h3{font-size:22px;letter-spacing:-.01em}
 }
 @media (max-width:760px){.header__phone{display:none}}
 @media (max-width:560px){
+  .calc__tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:20px}
+  .calc__tabs button{padding:12px 8px;font-size:14px;border-radius:14px;line-height:1.2}
   .header__phone,.header .btn{display:none}
   .hero__facts{gap:18px}
   .hero__facts b{font-size:26px}

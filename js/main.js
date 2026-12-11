@@ -59,29 +59,83 @@
       p: { 'Панельный': [25700, 34550, 35100, 40450], 'Кирпичный': [26800, 36100, 36600, 42250] },
       s: ['Пятикамерная система Rehau INTELIO 80 (Германия) шириной 80 мм', 'Стеклопакет 50 мм двухкамерный', 'Замкнутое армирование профиля рамы', 'Фурнитура SIEGENIA Titan (Германия) со встроенным блокиратором', 'Функция щелевого микропроветривания', 'Сопротивление теплопередаче 0,86 м²·°C/Вт'] },
   ];
-  const state = { type: 0, build: 'Панельный', profile: 0 };
-  const profBox = $('.profiles');
+  /* остекление балконов (цены с oknaveka43.ru/osteklenie-balkonov, «базовая стоимость») */
+  const SHAPES = ['Лоджия 3 м', 'Лоджия 6 м', 'Г-образный балкон 3 м', 'П-образный балкон 3 м', 'Закруглённый Г-образный балкон 3 м', 'Закруглённый П-образный балкон 3 м'];
+  const GLAZE = [
+    { name: 'Холодное', hint: 'Алюминиевый профиль. Створки раздвижные, но могут быть установлены и поворотные. Отличается прочностью и долговечностью.',
+      p: [19950, 39950, 27950, 34950, 39750, 44950],
+      s: ['Остекление 4 мм', 'Алюминиевый профиль', 'Отливы 70 мм, карнизы 100 мм и подоконники 100 мм по всей длине конструкции', 'Монтаж и герметизация наружного шва по бокам'] },
+    { name: 'Тёплое ПВХ', hint: 'ПВХ-профиль. Створки поворотные, но могут быть поставлены поворотно-откидные. Из балкона получается дополнительная комната.',
+      p: [24450, 49000, 32000, 34950, 42000, 48000],
+      s: ['Остекление 24 мм', 'Профиль Nordprof 58 мм', 'Фурнитура REZE', 'Отливы 70 мм, карнизы 100 мм по всей длине конструкции', 'Монтаж и герметизация наружного шва по бокам'] },
+    { name: 'Панорамное', hint: 'Максимум солнечного света, звуко- и теплоизоляция, визуальное расширение помещения и широкий обзор.',
+      p: [44650, null, null, 69150, null, null],
+      s: ['Остекление 24 мм', 'Профиль Nordprof 58 мм', 'Фурнитура REZE', 'Отливы 70 мм, карнизы 100 мм по всей длине конструкции', 'Монтаж и герметизация наружного шва по бокам'] },
+  ];
+  const NOTE_WIN = '*Цены ориентировочные: зависят от комплектующих, точных размеров и материала стен. Бесплатный замер · скидка до 5% — подробности по телефону +7 (8332) 78-43-78';
+  const NOTE_BAL = '*Базовая стоимость. Может отличаться — уточняйте в офисе продаж и по телефону +7 (8332) 78-43-78';
+  const state = { mode: 'win', type: 0, build: 'Панельный', profile: 0, glaze: 0, shape: 0 };
+  const profBox = $('.profiles[data-group="profile"]');
   profBox.innerHTML = PROFILES.map((p, i) =>
     `<button data-i="${i}" class="${i ? '' : 'active'}"><span><b>${p.name}</b><small>${p.w} · ${p.origin}</small></span><em></em></button>`).join('');
+  $('#balGlaze').innerHTML = GLAZE.map((g, i) => `<button data-i="${i}" class="${i ? '' : 'active'}">${g.name}</button>`).join('');
+  const shapeBox = $('#balShape');
+  shapeBox.innerHTML = SHAPES.map((n, i) => `<button data-i="${i}" class="${i ? '' : 'active'}"><span><b>${n}</b></span><em></em></button>`).join('');
   const priceEl = $('#calcPrice'), img = $('#calcImg');
-  let shown = 17500;
+  let shown = 17500, animId = 0;
   function animatePrice(to) {
-    const from = shown, t0 = performance.now(), d = 500; shown = to;
-    const step = t => { const k = Math.min((t - t0) / d, 1), e = 1 - Math.pow(1 - k, 3); priceEl.textContent = fmt(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); };
+    const from = +priceEl.textContent.replace(/\D/g, '') || shown, t0 = performance.now(), d = 500, id = ++animId; shown = to;
+    const step = t => { if (id !== animId) return; const k = Math.min((t - t0) / d, 1), e = 1 - Math.pow(1 - k, 3); priceEl.textContent = fmt(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
+    setTimeout(() => { if (id === animId) priceEl.textContent = fmt(to); }, d + 60);
+  }
+  function swapImg(src) {
+    if (img.getAttribute('src') === src) return;
+    img.classList.add('swap');
+    setTimeout(() => { img.src = src; img.classList.remove('swap'); }, 200);
+  }
+  function current() {
+    if (state.mode === 'win') {
+      const P = PROFILES[state.profile];
+      return { price: P.p[state.build][state.type], label: `${TYPES[state.type]}, ${state.build.toLowerCase()} дом, ${P.name} ${P.w}` };
+    }
+    const G = GLAZE[state.glaze];
+    return { price: G.p[state.shape], label: `${G.name} остекление, ${SHAPES[state.shape].toLowerCase()}` };
   }
   function renderCalc() {
-    const P = PROFILES[state.profile];
-    animatePrice(P.p[state.build][state.type]);
-    $('#calcSpecs').innerHTML = P.s.map(x => `<li>${x}</li>`).join('');
-    $$('button', profBox).forEach((b, i) => { b.querySelector('em').textContent = fmt(PROFILES[i].p[state.build][state.type]) + ' ₽'; });
+    if (state.mode === 'win') {
+      const P = PROFILES[state.profile];
+      $('#specsTitle').textContent = 'Комплектация';
+      $('#calcSpecs').innerHTML = P.s.map(x => `<li>${x}</li>`).join('');
+      $$('button', profBox).forEach((b, i) => { b.querySelector('em').textContent = 'от ' + fmt(PROFILES[i].p[state.build][state.type]) + ' ₽'; });
+      swapImg(`assets/img/misc/${IMGS[state.type]}.svg`);
+      $('#calcNote').textContent = NOTE_WIN;
+    } else {
+      const G = GLAZE[state.glaze];
+      if (G.p[state.shape] == null) state.shape = G.p.findIndex(v => v != null);
+      $('#balHint').textContent = G.hint;
+      $('#specsTitle').textContent = 'В стоимость входит';
+      $('#calcSpecs').innerHTML = G.s.map(x => `<li>${x}</li>`).join('');
+      $$('button', shapeBox).forEach((b, i) => {
+        const v = G.p[i];
+        b.hidden = v == null;
+        b.classList.toggle('active', i === state.shape);
+        b.querySelector('em').textContent = v == null ? '' : 'от ' + fmt(v) + ' ₽';
+      });
+      swapImg('assets/img/cat/balkony.jpg');
+      $('#calcNote').textContent = NOTE_BAL;
+    }
+    animatePrice(current().price);
   }
+  $$('.calc__tabs button').forEach(b => b.addEventListener('click', () => {
+    $$('.calc__tabs button').forEach(x => x.classList.toggle('active', x === b));
+    state.mode = b.dataset.mode;
+    $$('.calc__pane').forEach(p => p.hidden = p.dataset.pane !== state.mode);
+    renderCalc();
+  }));
   $$('.seg[data-group="type"] button').forEach((b, i) => b.addEventListener('click', () => {
     $$('.seg[data-group="type"] button').forEach(x => x.classList.toggle('active', x === b));
-    state.type = i;
-    img.classList.add('swap');
-    setTimeout(() => { img.src = `assets/img/misc/${IMGS[i]}.svg`; img.classList.remove('swap'); }, 200);
-    renderCalc();
+    state.type = i; renderCalc();
   }));
   $$('.seg[data-group="build"] button').forEach(b => b.addEventListener('click', () => {
     $$('.seg[data-group="build"] button').forEach(x => x.classList.toggle('active', x === b));
@@ -92,11 +146,20 @@
     $$('button', profBox).forEach(x => x.classList.toggle('active', x === b));
     state.profile = +b.dataset.i; renderCalc();
   });
+  $('#balGlaze').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $$('#balGlaze button').forEach(x => x.classList.toggle('active', x === b));
+    state.glaze = +b.dataset.i; renderCalc();
+  });
+  shapeBox.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.shape = +b.dataset.i; renderCalc();
+  });
   renderCalc();
   $('#calcOrder').addEventListener('click', () => {
-    const P = PROFILES[state.profile];
-    openModal(`Расчёт: ${TYPES[state.type]}, ${state.build.toLowerCase()} дом, ${P.name} ${P.w} — ${fmt(P.p[state.build][state.type])} ₽`,
-      'Зафиксировать цену', `${TYPES[state.type]} · ${P.name} ${P.w} · ${fmt(P.p[state.build][state.type])} ₽. Замерщик приедет бесплатно.`);
+    const c = current();
+    openModal(`Расчёт: ${c.label} — от ${fmt(c.price)} ₽`, 'Узнать точную цену',
+      `${c.label} — от ${fmt(c.price)} ₽. Замерщик приедет бесплатно и назовёт точную стоимость.`);
   });
 
   /* ---------- promo slider ---------- */

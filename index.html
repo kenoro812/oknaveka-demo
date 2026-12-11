@@ -112,41 +112,59 @@
   <div class="container">
     <div class="section__head reveal">
       <span class="eyebrow eyebrow--light">Калькулятор</span>
-      <h2>«Окна под ключ» — всё включено</h2>
-      <p class="muted-light">Выберите тип конструкции, дом и профиль — цена с монтажом посчитается сразу.</p>
+      <h2>Рассчитайте стоимость за минуту</h2>
+      <p class="muted-light">Ориентировочная цена с монтажом. Точную стоимость замерщик назовёт после бесплатного замера.</p>
+    </div>
+    <div class="calc__tabs reveal" role="tablist">
+      <button class="active" data-mode="win">Окна под ключ</button>
+      <button data-mode="bal">Остекление балконов</button>
     </div>
     <div class="calc__box reveal">
       <div class="calc__left">
-        <div class="calc__step">
-          <div class="calc__label"><span>01</span> Тип конструкции</div>
-          <div class="seg seg--types" data-group="type">
-            <button class="active" data-value="Двухстворчатое окно"><svg viewBox="0 0 22 27"><rect x="1" y="1" width="10" height="25"/><rect x="11" y="1" width="10" height="25"/></svg>Двухстворчатое</button>
-            <button data-value="Трехстворчатое окно"><svg viewBox="0 0 32 27"><rect x="1" y="1" width="10" height="25"/><rect x="11" y="1" width="10" height="25"/><rect x="21" y="1" width="10" height="25"/></svg>Трёхстворчатое</button>
-            <button data-value="Балконный блок малый"><svg viewBox="0 0 22 27"><rect x="1" y="1" width="10" height="13"/><rect x="11" y="1" width="10" height="25"/></svg>Балконный блок малый</button>
-            <button data-value="Балконный блок большой"><svg viewBox="0 0 26 27"><rect x="1" y="1" width="14" height="14"/><rect x="15" y="1" width="10" height="25"/></svg>Балконный блок большой</button>
+        <div class="calc__pane" data-pane="win">
+          <div class="calc__step">
+            <div class="calc__label"><span>01</span> Тип конструкции</div>
+            <div class="seg seg--types" data-group="type">
+              <button class="active" data-value="Двухстворчатое окно"><svg viewBox="0 0 22 27"><rect x="1" y="1" width="10" height="25"/><rect x="11" y="1" width="10" height="25"/></svg>Двухстворчатое</button>
+              <button data-value="Трехстворчатое окно"><svg viewBox="0 0 32 27"><rect x="1" y="1" width="10" height="25"/><rect x="11" y="1" width="10" height="25"/><rect x="21" y="1" width="10" height="25"/></svg>Трёхстворчатое</button>
+              <button data-value="Балконный блок малый"><svg viewBox="0 0 22 27"><rect x="1" y="1" width="10" height="13"/><rect x="11" y="1" width="10" height="25"/></svg>Балконный блок малый</button>
+              <button data-value="Балконный блок большой"><svg viewBox="0 0 26 27"><rect x="1" y="1" width="14" height="14"/><rect x="15" y="1" width="10" height="25"/></svg>Балконный блок большой</button>
+            </div>
+          </div>
+          <div class="calc__step">
+            <div class="calc__label"><span>02</span> Тип дома</div>
+            <div class="seg" data-group="build">
+              <button class="active" data-value="Панельный">Панельный</button>
+              <button data-value="Кирпичный">Кирпичный</button>
+            </div>
+          </div>
+          <div class="calc__step">
+            <div class="calc__label"><span>03</span> Комплектация</div>
+            <div class="profiles" data-group="profile"></div>
           </div>
         </div>
-        <div class="calc__step">
-          <div class="calc__label"><span>02</span> Тип дома</div>
-          <div class="seg" data-group="build">
-            <button class="active" data-value="Панельный">Панельный</button>
-            <button data-value="Кирпичный">Кирпичный</button>
+        <div class="calc__pane" data-pane="bal" hidden>
+          <div class="calc__step">
+            <div class="calc__label"><span>01</span> Вид остекления</div>
+            <div class="seg seg--glaze" id="balGlaze"></div>
+            <p class="calc__hint" id="balHint"></p>
           </div>
-        </div>
-        <div class="calc__step">
-          <div class="calc__label"><span>03</span> Комплектация</div>
-          <div class="profiles" data-group="profile"></div>
+          <div class="calc__step">
+            <div class="calc__label"><span>02</span> Балкон или лоджия</div>
+            <div class="profiles" id="balShape"></div>
+          </div>
         </div>
       </div>
       <div class="calc__right">
         <div class="calc__preview"><img id="calcImg" src="assets/img/misc/windouble.svg" alt=""></div>
+        <div class="calc__specs-title" id="specsTitle">Комплектация</div>
         <ul class="calc__specs" id="calcSpecs"></ul>
         <div class="calc__total">
-          <span>Итого под ключ*</span>
-          <b><span id="calcPrice">17 500</span> ₽</b>
+          <span>Стоимость с монтажом*</span>
+          <b><small>от</small> <span id="calcPrice">17 500</span> ₽</b>
         </div>
-        <button class="btn btn--red btn--lg btn--block" id="calcOrder">Зафиксировать цену и вызвать замерщика</button>
-        <p class="calc__note">Бесплатный замер · получите скидку до 5%*<br>*Подробности у консультантов по телефону +7 (8332) 78-43-78</p>
+        <button class="btn btn--red btn--lg btn--block" id="calcOrder">Узнать точную цену — бесплатный замер</button>
+        <p class="calc__note" id="calcNote"></p>
       </div>
     </div>
   </div>

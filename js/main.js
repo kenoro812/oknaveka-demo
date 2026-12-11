@@ -164,10 +164,28 @@
 
   /* ---------- promo slider ---------- */
   const track = $('#promoTrack');
-  $$('.snav').forEach(b => b.addEventListener('click', () => {
-    const card = track.querySelector('.promo__card');
-    track.scrollBy({ left: (+b.dataset.dir) * (card.offsetWidth + 20), behavior: 'smooth' });
-  }));
+  // drag-to-scroll with the mouse on desktop (touch scrolls natively)
+  let dragX = null, dragLeft = 0, moved = false;
+  track.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse') return;
+    dragX = e.clientX; dragLeft = track.scrollLeft; moved = false;
+  });
+  window.addEventListener('pointermove', e => {
+    if (dragX === null) return;
+    const dx = e.clientX - dragX;
+    if (Math.abs(dx) > 5) { moved = true; track.classList.add('drag'); }
+    if (moved) track.scrollLeft = dragLeft - dx;
+  });
+  window.addEventListener('pointerup', () => {
+    if (dragX === null) return;
+    dragX = null;
+    if (moved) {
+      const w = track.querySelector('.promo__card').offsetWidth + 20;
+      track.classList.remove('drag');
+      track.scrollTo({ left: Math.round(track.scrollLeft / w) * w, behavior: 'smooth' });
+    }
+  });
+  track.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 
   /* ---------- portfolio ---------- */
   const CATS = { okna: ['Окна', 8], balkon: ['Балконы и лоджии', 8], balkonka: ['Балконка', 6], dveri: ['Двери', 6], podok: ['Подоконники', 6], jal: ['Жалюзи', 6] };

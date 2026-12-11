@@ -156,9 +156,8 @@ h3{font-size:22px;letter-spacing:-.01em}
 .calc__note{font-size:12px;color:var(--muted);margin-top:12px;text-align:center}
 
 /* promo */
-.slider-nav{display:flex;gap:10px}
-.snav{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);font-size:20px;transition:.3s}
-.snav:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.promo__track.drag{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing}
+.promo__track img{-webkit-user-drag:none;user-select:none}
 .promo__track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(20px,calc((100% - 1240px)/2)) 10px;scrollbar-width:none;scroll-behavior:smooth;scroll-padding-inline:max(20px,calc((100% - 1240px)/2))}
 .promo__track::-webkit-scrollbar{display:none}
 .promo__card{flex:0 0 min(760px,86%);scroll-snap-align:start;border-radius:var(--r);overflow:hidden;position:relative;cursor:pointer;background:var(--bg)}
